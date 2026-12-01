@@ -16,4 +16,9 @@ New features, major updates, and bug fixes are described below compared to COMPL
 ### Bug Fixes
 * The original v171 subroutines that calculate downwind distance where the ground-level air concentration becomes maximum for a given release height have been changed to improve efficiency and correct minor bugs
 
+### Minor changes
+* Consistent definition of PI throughout
+* More accurate factor converting from years to seconds for emission rate
+  
+
 
