@@ -23,6 +23,7 @@ New features, major updates, and bug fixes are described below compared to COMPL
 ### Minor changes
 * Consistent definition of PI throughout
 * More accurate factor converting from years to seconds for emission rate
+* Percent calm winds calculated based on user provided sector wind frequencies and no longer an option for user input
   
 
 
