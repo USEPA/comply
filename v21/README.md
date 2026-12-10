@@ -15,6 +15,10 @@ New features, major updates, and bug fixes are described below compared to COMPL
   
 ### Bug Fixes
 * The original v171 subroutines that calculate downwind distance where the ground-level air concentration becomes maximum for a given release height have been changed to improve efficiency and correct minor bugs
+* Bug in wet deposition calculation (from the v1.7.1 code) which only impacts the ingestion dose calculations in simulations using Level 4 with a wind rose
+  * Implications: slightly higher dose predictions
+* Bug in wet deposition calculation (from the v1.7.1 code) which only impacts the ground surface dose calculations in simulations using Level 4 with no wind rose
+  * Implications: slightly higher dose predictions
 
 ### Minor changes
 * Consistent definition of PI throughout
