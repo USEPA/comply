@@ -1,4 +1,4 @@
-# RELEASE NOTES for COMPLY v2.0, 12/04/2026
+# RELEASE NOTES for COMPLY v2.0, 12/10/2026
 
 More information about COMPLY is available at epa.gov/radiation/comply
 ***
@@ -16,8 +16,6 @@ New features, major updates, and bug fixes are described below compared to COMPL
 * Source code available along with scripts to compile on Windows, Mac, or Linux computing systems
 
 ### Bug Fixes
-* Bug in wet deposition calculation which only impacts the ingestion dose calculations in simulations using Level 4 with a wind rose
-  + Implications: Slightly higher dose predictions
 * Decay chain concentration solver no longer crashes when the parent and progeny have the exact same decay rate
 
 ### Minor changes
