@@ -13,6 +13,7 @@ Wind data location                   |Richmond VA
 Distance to source                   |15 miles
 Air temperature (C)                  |12.78
 Rainfall (cm/yr)                     |100.0
+                                     |0.12
 Number of wind sectors               |16
 Winds FROM,Frequency,Speed(m/s)      |N  ,0.053,4.10
 Winds FROM,Frequency,Speed(m/s)      |NNE,0.029,3.90

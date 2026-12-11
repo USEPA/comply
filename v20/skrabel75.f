@@ -17,7 +17,8 @@
       REAL*8 xremove
       REAL*8 capp, capn0, outprod, xsum, inprod, z1, term1, term2
 
-      REAL*8, PARAMETER :: LOG2 = 0.693147180559945309417232121458176568D0
+!      REAL*8, PARAMETER :: LOG2 = 0.693147180559945309417232121458176568D0
+      REAL*8, PARAMETER :: LOG2 =  0.693417D0
       REAL*8, PARAMETER :: EPS_DEN = 1.0D-30          ! small regularization for denominator
       REAL*8, PARAMETER :: EXP_CAP = 40.0D0           ! cap for exponent to avoid underflow
       REAL*8, PARAMETER :: TINY_ACT = 1.0D-36         ! activity floor
