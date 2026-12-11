@@ -1,4 +1,4 @@
-# RELEASE NOTES for COMPLY v2.0, 12/10/2026
+# RELEASE NOTES for COMPLY v2.0, 12/11/2026
 
 More information about COMPLY is available at epa.gov/radiation/comply
 ***
@@ -19,5 +19,4 @@ New features, major updates, and bug fixes are described below compared to COMPL
 * Decay chain concentration solver no longer crashes when the parent and progeny have the exact same decay rate
 
 ### Minor changes
-* Percent calm winds calculated from the sum of sector wind frequencies and is no longer a user input
-* Version 2.0 only allows users to access default inhalation dose coefficients (v2.1 allows for selection of uptake speeds)
+* Version 2.0 only allows users to access default inhalation dose coefficients (v2.1 allows for selection of fast, medium, or slow uptake speeds)
