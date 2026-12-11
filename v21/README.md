@@ -5,6 +5,7 @@ More information about COMPLY is available at epa.gov/radiation/comply
 New features, major updates, and bug fixes are described below compared to COMPLY v2.0
 
 ### New Features and Major Updates
+* Level 3 has been deprecated
 * Dose coefficients updated to be consistent with CAP88 v4.1.1
 * Decay chains updated to be consistent with CAP88 v4.1.1
 * Half-life data updated to be consistent with CAP88 v4.1.1
