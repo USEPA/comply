@@ -1,6 +1,6 @@
 FLGS = -extend-source
 LIBS = 
-TARGT = level4r-linux.exe
+TARGT = level4r
 
 OBJCTS = \
 level4r.o 

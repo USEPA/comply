@@ -189,11 +189,11 @@ c atmospheric dispersion and effective stack height corrections
       REAL*8 tempdose,maxdose,maxdist,totmilkdose,totvegdose,itotvegdose,totmeatdose,itotcowdose
       REAL*8 capp,capn0,outprod,inprod,z1,term1,term2,sum
       REAL*8 transittime                              !transit time of air from emission release to receptor (s)
-      REAL*8 wetdepadj                                !wet deposition adjustment factor
+      REAL*8 wetdepadj,badwetdep,xwetdep                      !wet deposition adjustment factor
       REAL*8 xtime, xremove
       REAL*8 ingestion, immersion, inhalation, surface
       REAL*8 RHOAIR,RHOSTK,STKVEL,R,FM,DELHMO,DELHBU,HEFF,FB,zz,INHFAC,TINIT,T
-      REAL*8 xmax, pmax 
+      REAL*8 xmax, pmax, sectingdose
 
 c STATIC VARIABLE DECLARATIONS - CONTROL & LOOP INDICES
 
@@ -206,7 +206,7 @@ c STATIC VARIABLE DECLARATIONS - CONTROL & LOOP INDICES
 
       CHARACTER*200 inline
       CHARACTER*8 NUC
-      CHARACTER*3 DIAGFLAG
+      CHARACTER*3 DIAGFLAG, ONBFLAG
 
       integer date_time(8)                      !for date stamp function
       character*10 b(3)                         !for date stamp function
@@ -245,7 +245,7 @@ c ============================================================================
       DOUBLE PRECISION, PARAMETER :: FHMILK = 0.1D0   !frac  ! fraction of hydrogen in milk
       DOUBLE PRECISION, PARAMETER :: FHMEAT = 0.11D0  !frac  ! fraction of hydrogen in meat
       DOUBLE PRECISION, PARAMETER :: FHFEED = 0.07D0  !frac  ! fraction of hydrogen in feed
-      DOUBLE PRECISION, PARAMETER :: FCVEG = 0.090    !frac  ! fraction of carbon in vegetables
+      DOUBLE PRECISION, PARAMETER :: FCVEG = 0.090D0  !frac  ! fraction of carbon in vegetables
       DOUBLE PRECISION, PARAMETER :: FCMILK = 0.24D0  !frac  ! fraction of carbon in milk
       DOUBLE PRECISION, PARAMETER :: FCMEAT = 0.07D0  !frac  ! fraction of carbon in meat
       DOUBLE PRECISION, PARAMETER :: CH2O = 0.008D0   !kg/m3 ! concentration of water in air
@@ -253,7 +253,7 @@ c ============================================================================
 
 c Physical constants
 
-       REAL*8, PARAMETER :: PI = 3.14159265358979d0
+       REAL*8, PARAMETER :: PI = 3.14159265D0
 c
 c Wind and stack parameter limits
 
@@ -411,6 +411,11 @@ c Read project metadata and determine the number of stacks to process
        read(inline,*) airtemp(n)
        read(11,'(38x,a)') inline
        read(inline,*) rainfall(n)
+
+       read(11,'(38x,a)') inline
+       read(inline,*) pctcalm(n) !deprecate in v21
+
+
        read(11,'(38x,a)') inline
        read(inline,*) nwindbins(n)
 
@@ -427,17 +432,17 @@ c Read project metadata and determine the number of stacks to process
 
        !QA checks on the wind inputs
        if(nwindbins(n).eq.1) then
-        windbinfreq(n,1) = 0.25
+        windbinfreq(n,1) = 0.25D0
        endif
 
-       if(sum.lt.1.0.and.nwindbins(n).gt.1) then
-        pctcalm(n) = 1 - sum
-       elseif(sum.gt.1.0.and.nwindbins(n).gt.1) then
-        write(*,*)'ERROR! Sum of wind frequencies exceed 1.0'
-        stop
-       else
-        pctcalm(n) = 0.0
-       endif
+!       if(sum.lt.1.0.and.nwindbins(n).gt.1) then
+!        pctcalm(n) = 1 - sum
+!       elseif(sum.gt.1.0.and.nwindbins(n).gt.1) then
+!        write(*,*)'ERROR! Sum of wind frequencies exceed 1.0'
+!        stop
+!       else
+!        pctcalm(n) = 0.0D0
+!       endif
         write(*,*)'Percent calms = ',pctcalm(n)
 
        read(11,'(a)') !blank spacer to improve readability of the input file
@@ -512,7 +517,7 @@ c emission rates (in Ci/s)
        do m = 1, nrads(n)
        read(11,'(38x,a)') inline
        read(inline,*) NUC,rademis(n,m)
-       rademis(n,m) = rademis(n,m) * (1./365.)*(1./24.)*(1./60.)*(1./60.) !year to seconds
+       rademis(n,m) = rademis(n,m) / 3.15E7 !year to seconds
 
        !convert nuclide name to all uppercase
        do i = 1, len(NUC)
@@ -560,7 +565,7 @@ c emission rates (in Ci/s)
            do l = 1, k
            if(NUC.eq.decaychain(l)) then
             decaychainname(n,m,l) = NUC
-            halflife(n,m,l) = FACTOR*365. !! convert years to days
+            halflife(n,m,l) = FACTOR*365.D0 !! convert years to days
             inhalationfac(n,m,l) = FACTORF
             immersionfac(n,m,l) = FACTORG
             surfacefac(n,m,l) = FACTORH
@@ -607,12 +612,12 @@ c   - Receptor distances (receptor loop: 10 to 3010 m in 10 m increments)
 c ============================================================================
 
 
-       do n = 1, nstacks
-
        alldose = 0.
        idose = 0.
 
-       do j = 1, nwindbins(n)
+       do n = 1, nstacks
+
+       do j = 1,nwindbins(n)
        sectordose(n,j) = 0.0
        enddo
 
@@ -662,24 +667,29 @@ c calculate air concentration and dose contributions across all decay pathways
 
        do receptor = 1, 4, 1
 
-       if(receptor.eq.1) then
+       if(receptor.eq.4) then
        dist = windbinsrdist(n,j)
-       elseif(receptor.eq.2) then
+       ONBFLAG = verticalmomentum(n)
+       elseif(receptor.eq.1) then
        dist = distanceveg(n)
-       elseif(receptor.eq.3) then
+       ONBFLAG = "NO"
+       elseif(receptor.eq.2) then
        dist = distancemilk(n)
-       elseif(receptor.eq.4) then
+       ONBFLAG = "NO"
+       elseif(receptor.eq.3) then
        dist = distancemeat(n)
+       ONBFLAG = "NO"
        else
        endif
 
        !Air concentration
        CALL calc_air_concentration( dist, pctcalm(n), xcrit, releaseht(n), diameter(n), 
-     & flowrate(n), stacktemp(n), bldheight(n), bldwidth(n), verticalmomentum(n),
+     & flowrate(n), stacktemp(n), bldheight(n), bldwidth(n), ONBFLAG,
      & windbinfreq(n,j), windbinspeed(n,j), rademis(n,m), altconc, airtemp(n), transittime)
 
        !Wet deposition
-       CALL wetdep_calc(dist,pctcalm(n),rainfall(n),windbinfreq(n,j),windbinspeed(n,j),rademis(n,m),altconc,wetdepadj)
+       CALL wetdep_calc(dist,pctcalm(n),rainfall(n),windbinfreq(n,j),windbinspeed(n,j),
+     & rademis(n,m),altconc,wetdepadj,badwetdep)
 
 c ============================================================================
 c DOSE CALCULATIONS
@@ -731,7 +741,13 @@ c ============================================================================
          dosefactor(l) = surfacefac(n,m,l)
          enddo
 
-         CALL surface_calc(wetdepadj,progeny_max,xdrydepvel,xhalflife,xdecaychainname,
+         if(nwindbins(n).eq.1) then
+          xwetdep = badwetdep 
+         else
+          xwetdep = wetdepadj
+         endif
+
+         CALL surface_calc(xwetdep,progeny_max,xdrydepvel,xhalflife,xdecaychainname,
      &        dosefactor,REMCON,DEPTIM,nchain,surfdose,ambientactivity)
 
          surface = 0.0
@@ -749,7 +765,14 @@ c ============================================================================
          yfmeat(l) = xfmeat(n,m,l)
          enddo
 
-         CALL ingestion_calc(wetdepadj,transittime,progeny_max,xdrydepvel,xhalflife,
+
+         if(nwindbins(n).eq.1) then
+          xwetdep = wetdepadj
+         else
+          xwetdep = badwetdep
+         endif
+
+         CALL ingestion_calc(xwetdep,transittime,progeny_max,xdrydepvel,xhalflife,
      &    xdecaychainname,dosefactor,REMCON,DEPTIM,nchain,altconc,dveg,dmeat,dmilk,
      &    ybveg,ybfor,yfmilk,yfmeat,
      &    TWEATH,TEVEG,TEMILK,TEMEAT,FHVEG,FHFEED,CH2O,QMILK,QMEAT,FHMILK,FHMEAT,FCVEG,FCMILK,
@@ -775,19 +798,19 @@ c accumulate total dose across all pathways and locations.
 c ============================================================================
 
 
-       if(receptor.eq.2.and.vegsector(n).eq.sectorname(n,j)) then !vegetable receptor
+       if(receptor.eq.1.and.vegsector(n).eq.sectorname(n,j)) then !vegetable receptor
         alldose = alldose + totvegdose
         vegdose(n,m) = totvegdose
         write(*,*)'Vegetable dose:',j,radname(n,m),vegdose(n,m),dist,sectorname(n,j)
         endif
        
-       if(receptor.eq.3.and.milksector(n).eq.sectorname(n,j)) then !milk receptor
+       if(receptor.eq.2.and.milksector(n).eq.sectorname(n,j)) then !milk receptor
         alldose = alldose + totmilkdose
         milkdose(n,m) = totmilkdose
         write(*,*)'Milk dose:',j,radname(n,m),milkdose(n,m),dist,sectorname(n,j)
        endif
 
-       if(receptor.eq.4.and.meatsector(n).eq.sectorname(n,j)) then !meat receptor
+       if(receptor.eq.3.and.meatsector(n).eq.sectorname(n,j)) then !meat receptor
         alldose = alldose + totmeatdose
         meatdose(n,m) = totmeatdose
         write(*,*)'Meat dose:',j,radname(n,m),meatdose(n,m),dist,sectorname(n,j)
@@ -802,12 +825,9 @@ c This is the critical dose location for regulatory comparison.
 c ============================================================================
 
 
-       if(receptor.eq.1) then 
-            tempdose = immersion + inhalation + surface
-
-        !make a sector total for output report
-        sectordose(n,j) = sectordose(n,j) +
-     &  immersion+inhalation+surface+totvegdose+totmilkdose+totmeatdose
+       if(receptor.eq.4) then 
+        tempdose = immersion + inhalation + surface
+        sectordose(n,j) = sectordose(n,j) + immersion + inhalation + surface 
 
        if(tempdose.gt.maxdose) then 
             maxdose = tempdose
@@ -823,6 +843,10 @@ c ============================================================================
        enddo !end loop over distances between source and receptor (receptor)
 
        enddo !end loop over number of wind direction bins (j)
+
+        do j = 1, nwindbins(n) !add ingestion dose to sector totals
+         sectordose(n,j) = sectordose(n,j) + meatdose(n,m)+vegdose(n,m)+milkdose(n,m)
+        enddo
 
 c ============================================================================
 c CONSOLE OUTPUT - SUMMARY OF DOSES FOR CURRENT RADIONUCLIDE
@@ -945,7 +969,7 @@ c ============================================================================
  1014 FORMAT('Vertical momentum (YES/NO)     :',a)
  1015 FORMAT('Building height (m)            :',f10.1)
  1016 FORMAT('Building width (m)             :',f10.1)
- 1019 FORMAT('Number of radionuclides        :',I2)
+ 1019 FORMAT('Number of radionuclides        :',I5)
  1033 FORMAT('Veg distance(m),downwind sector:',f10.1,1x,a3)
  1034 FORMAT('Milk dist(m),downwind sector   :',f10.1,1x,a3)
  1035 FORMAT('Meat dist(m),downwind sector   :',f10.1,1x,a3)
@@ -962,7 +986,6 @@ c ============================================================================
        write(12,1010) diameter(n)
        write(12,1011) flowrate(n)
        write(12,1012) stacktemp(n)
-       write(12,1014) trim(verticalmomentum(n))
        write(12,1015) bldheight(n)
        write(12,1016) bldwidth(n)
        write(12,1019) nrads(n)
@@ -981,7 +1004,7 @@ c ============================================================================
  1023 FORMAT('Sector winds from,frequency(fraction),speed(m/s)')
  1024 FORMAT(a3,14x,',',4x,f10.3,5x,',',f10.3)
  1026 FORMAT('Sector winds to  ,downwind receptor(m),sector total dose(mrem/yr)')
- 1027 FORMAT(a3,14x,',',5x,f10.3,5x,',',ES9.2)
+ 1027 FORMAT(a3,14x,',',5x,f10.3,5x,',',ES10.3)
 
        write(12,2002)
        write(12,2001)
@@ -1015,7 +1038,7 @@ c ============================================================================
 
  1130 FORMAT('RADIONUCLIDE AND DECAY CHAIN DATA')
  1131 FORMAT('Nuclide and chain length:',a10,1x,f3.0)
- 1132 FORMAT(a10,6(1x,ES9.1))
+ 1132 FORMAT(a10,6(1x,ES9.2))
  1133 FORMAT(10x,1x,f10.2,1x,f10.2,1x,f10.2)
  1134 FORMAT('  Nuclide   Halflife  DryDepVel  Inhalat.  Immers.   Surface  Ingestion')
  1135 FORMAT('Halflife expressed in days and dry deposition in m/day')
@@ -1113,7 +1136,8 @@ c ============================================================================
 
 
        !Wet deposition
-       CALL wetdep_calc(dist,pctcalm(n),rainfall(n),windbinfreq(n,j),windbinspeed(n,j),rademis(n,m),altconc,wetdepadj)
+       CALL wetdep_calc(dist,pctcalm(n),rainfall(n),windbinfreq(n,j),windbinspeed(n,j),
+     & rademis(n,m),altconc,wetdepadj,badwetdep)
 
          nchain = int(radchainlen(n,m))
 
@@ -1224,7 +1248,7 @@ c ============================================================================
        REAL*8  :: xrademis
        CHARACTER*3 :: xverticalmomentum
 
-       REAL*8 :: xconc
+       REAL*8 :: xconc, cmax
        REAL*8 :: HEFF, SIGMAZ, CAPSIG, transittime, pp
 
        ! Local variables
@@ -1235,7 +1259,7 @@ c ============================================================================
        REAL*8, PARAMETER :: PI = 3.14159265358979D0
 
 
-       IF (xflowrate .le. 0.0) xflowrate = 0.3 !default flow rate
+       IF (xflowrate .le. 0.0) xflowrate = 0.3D0 !default flow rate
 
        ! ------------------------------------------------------------
        ! Plume rise
@@ -1251,23 +1275,23 @@ c ============================================================================
        RHOSTK = RHOAIR * (xairtemp + 460.0D0) / (xstacktemp + 460.0D0)
 
        ! Momentum rise
-       AREA   = PI * (xdiameter ** 2.0D0) / 4.0D0
+       AREA   = 3.14 * (xdiameter ** 2.0D0) / 4.0D0
        STKVEL = xflowrate / AREA
        R      = STKVEL / xwindbinspeed
-       FM     = (RHOSTK / RHOAIR) * STKVEL * xflowrate / PI
+       FM     = (RHOSTK / RHOAIR) * STKVEL * xflowrate / 3.14
 
-       IF (xverticalmomentum .EQ. 'YES') THEN
+!       IF (xverticalmomentum .EQ. 'YES') THEN
          TERM1  = (75.0D0 * FM / (((1.0D0 + 3.0D0 / R) * xwindbinspeed) ** 2.0D0))
          TERM2  = (xreleaseht + 7.79D0 * SQRT(FM) / ((1.0D0 + 3.0D0 / R) * xwindbinspeed))
 
         DELHMO = 0.93D0 * (TERM1) ** (3.0D0 / 7.0D0) * 
      &                    (TERM2) ** (1.0D0 / 7.0D0)
-       ELSE
-        DELHMO = 0.0D0
-       END IF
+!       ELSE
+!        DELHMO = 0.0D0
+!       END IF
 
        ! Buoyancy rise
-       FB = 9.81D0 * (RHOAIR - RHOSTK) * xflowrate / (PI * RHOAIR)
+       FB = 9.81D0 * (RHOAIR - RHOSTK) * xflowrate / (3.14 * RHOAIR)
        DELHBU = 23.67D0 * ((FB / (xwindbinspeed ** 3.0D0)) ** 0.6D0) * 
      &        (xreleaseht + 195.1D0 * FB / (xwindbinspeed ** 3.0D0)) ** 0.4D0
 
@@ -1278,24 +1302,19 @@ c ============================================================================
          HEFF = xreleaseht + DELHBU
        END IF
 
-       END IF
-
        ! ------------------------------------------------------------
        ! Gaussian plume concentration term
        ! ------------------------------------------------------------
-
-
-       IF (xreleaseht .GT. 2.5D0 * xbldheight .or. xreleaseht.eq. 0.0D0) THEN
        !pp = P = PP(dist,HEFF,0.0) for tall stack or stack = 0 (surface release)
 
-        xmax = 0.0
+        xmax = 0.0D0
         if (HEFF.gt.0) then
          call MAXP(HEFF,pmax,xmax)
         endif
 
         if (dist.lt.xmax) then !dist = xmax
          SIGMAZ = (0.06D0 * xmax) / SQRT(1.0D0 + 0.0015D0 * xmax)
-         CAPSIG = SQRT(SIGMAZ**2 + (0.0/ PI))
+         CAPSIG = SQRT(SIGMAZ**2 + (0.0/ 3.14D0))
          zz = 0.5D0 * ((HEFF / CAPSIG) ** 2.0D0)
          IF (zz .GT. 0.001D0 ) THEN
          pp = 2.032D0 * EXP(-zz) / (xmax * CAPSIG)
@@ -1304,7 +1323,7 @@ c ============================================================================
          END IF
         else
          SIGMAZ = (0.06D0 * dist) / SQRT(1.0D0 + 0.0015D0 * dist)
-         CAPSIG = SQRT(SIGMAZ**2 + (0.0/ PI))
+         CAPSIG = SQRT(SIGMAZ**2 + (0.0/ 3.14D0))
          zz = 0.5D0 * ((HEFF / CAPSIG) ** 2.0D0)
          IF (zz .GT. 0.001D0 ) THEN
          pp = 2.032D0 * EXP(-zz) / (dist * CAPSIG)
@@ -1313,17 +1332,17 @@ c ============================================================================
          END IF
         endif
 
+        xconc = ((xwindbinfreq / (1.0D0 - xpctcalm)) * xrademis * pp) / xwindbinspeed
+
        ELSE !pp = B = PP(dist,0.0,AG) for other situations
         SIGMAZ = (0.06D0 * dist) / SQRT(1.0D0 + 0.0015D0 * dist)
-        CAPSIG = SQRT(SIGMAZ**2 + ((xbldheight*xbldwidth) / PI))
-        zz = 0.5D0 * ((0.0 / CAPSIG) ** 2.0D0)
+        CAPSIG = SQRT(SIGMAZ**2 + ((xbldheight*xbldwidth) / 3.14D0))
+        zz = 0.5D0 * ((0.0D0 / CAPSIG) ** 2.0D0)
         IF (zz .GT. 0.001D0) then
         pp = 2.032D0 * EXP(-zz) / (dist * CAPSIG)
         ELSE
         pp = 2.032D0 / (dist * CAPSIG)
         ENDIF
-
-       ENDIF
 
        ! ------------------------------------------------------------
        ! Near-field / far-field concentration
@@ -1331,21 +1350,31 @@ c ============================================================================
 
        IF (dist .LE. 0.0) THEN
         xconc = 0.0
-       ELSE
+       ELSE !distance > 0 m
        IF (dist .LE. xcrit) THEN
-       IF (xbldwidth .LE. xbldheight) THEN
-!               xconc = ((xwindbinfreq / (1.0D0 - xpctcalm)) * xrademis) /
-               xconc = ((0.25 / (1.0D0 - xpctcalm)) * xrademis) / 
-     &                 (PI * xwindbinspeed * 1.0D0 * xbldwidth)
-       ELSE
-!         xconc = ((xwindbinfreq / (1.0D0 - xpctcalm)) * xrademis) /
-         xconc = ((0.25 / (1.0D0 - xpctcalm)) * xrademis) /   
-     &                 (PI * xwindbinspeed * 1.0D0 * xbldheight)
-       END IF !condition where building width le building height
-       ELSE
+        IF (xbldwidth .LE. xbldheight) THEN
+               xconc = (0.25D0 * xrademis) / 
+     &                 (3.14D0 * xwindbinspeed * 1.0D0 * xbldwidth)
+        ELSE
+          xconc = (0.25D0 * xrademis) /   
+     &                 (3.14D0 * xwindbinspeed * 1.0D0 * xbldheight)
+        END IF !condition where building width le building height
+       ELSE !distance > xcrit
        xconc = ((xwindbinfreq / (1.0D0 - xpctcalm)) * xrademis * pp) / xwindbinspeed
        END IF !condition where dist lt xcrit
        END IF !condition where dist le 0.0 
+
+       ENDIF !end all conditions
+
+       IF (xverticalmomentum(1:3).EQ. 'ONB') THEN ! receptor on building
+        if (dist.le.3.0D0*xdiameter) then
+         xconc = (1.0D0 * xrademis) / xflowrate
+        else
+         xconc = (30.0D0 * xrademis) / (xwindbinspeed * ( dist ** 2))
+         cmax = (0.1D0 * xrademis ) * ( 1.0D0 / xflowrate)
+         if(xconc.gt.cmax) xconc = cmax
+        endif
+       ENDIF
 
        IF (xconc .LT. 1.0D-32) xconc = 1.0D-32
 
@@ -1357,7 +1386,7 @@ c ============================================================================
 !=================================================================================================
 
        SUBROUTINE wetdep_calc(dist, xpctcalm, xrainfall,
-     & xwindbinfreq, xwindbinspeed, xrademis, xconc, wetdepadj)
+     & xwindbinfreq, xwindbinspeed, xrademis, xconc, wetdepadj, badwetdep)
 
 c ============================================================================
 c WET DEPOSITION ADJUSTMENT FACTOR
@@ -1371,16 +1400,16 @@ c ============================================================================
 
        IMPLICIT NONE
 
-       REAL*8  :: dist, xpctcalm, wetdepadj
+       REAL*8  :: dist, xpctcalm, wetdepadj, badwetdep
        REAL*8  :: xwindbinfreq, xwindbinspeed
        REAL*8  :: xrademis, xconc, xrainfall, fdux
 
-       fdux = (xwindbinfreq/(1.0-xpctcalm)) / (xwindbinspeed * dist)
-
+       fdux = (xwindbinfreq/(1.0D0-xpctcalm)) / (xwindbinspeed * dist)
+!       fdux = 0.25 / (xwindbinspeed * dist)
      
-     
-!       wetdepadj = (8.0 * fdux * xrainfall * 1.0E-05 * xrademis * 3600. * 24.) / (3.1416*xconc/xrademis*3600.*24.)
-       wetdepadj = (8.0 * fdux * xrainfall * 1.0E-05 * xrademis * 3600. * 24.) / (3.1416*xconc)
+       !badwetdep is a legacy error from COMPLYv1.7.1 and only part of the ingestion pathway dose calcs    
+       badwetdep = (8.0D0 * fdux * xrainfall * 1.0E-05 * xrademis * 3600.D0 * 24.D0) / (3.14159265D0*xconc/xrademis*3600.*24.)
+       wetdepadj = (8.0D0 * fdux * xrainfall * 1.0E-05 * xrademis * 3600.D0 * 24.D0) / (3.14159265D0*xconc)
 
            !FDUX     = 0.25 / ( U * X )
            ! VWET = 8.0 * FDUX * RAINRATE * Cr * Q * SecPerDay / ( Pi * C )
@@ -1410,15 +1439,15 @@ c ============================================================================
 
 
          do l = 1, progeny_max !nchain !loop over radionuclide and progeny
-         sourceterm(l) = 0.0
-         initialamt(l) = 0.0
-         activity(l) = 0.0
-         ambientactivity(l) = 0.0
-         imdose(l) = 0.0
+         sourceterm(l) = 0.0D0
+         initialamt(l) = 0.0D0
+         activity(l) = 0.0D0
+         ambientactivity(l) = 0.0D0
+         imdose(l) = 0.0D0
          enddo
 
          initialamt(1) = xconc
-         xremove = 0.0
+         xremove = 0.0D0
          xtime = transittime
 
       CALL skrable(activity,sourceterm,xtime,nchain,xremove,xhalflife,initialamt)
@@ -1454,15 +1483,15 @@ c ============================================================================
 
 
          do l = 1, progeny_max !nchain !loop over radionuclide and progeny
-         sourceterm(l) = 0.0
-         initialamt(l) = 0.0
-         activity(l) = 0.0
-         ambientactivity(l) = 0.0
-         ihdose(l) = 0.0
+         sourceterm(l) = 0.0D0
+         initialamt(l) = 0.0D0
+         activity(l) = 0.0D0
+         ambientactivity(l) = 0.0D0
+         ihdose(l) = 0.0D0
          enddo
 
          initialamt(1) = xconc
-         xremove = 0.0
+         xremove = 0.0D0
          xtime = transittime
 
       CALL skrable(activity,sourceterm,xtime,nchain,xremove,xhalflife,initialamt)
@@ -1511,13 +1540,13 @@ c ============================================================================
 
          do l = 1, progeny_max !nchain !loop over radionuclide and progeny
          sourceterm(l) = ambientactivity(l)
-         initialamt(l) = 0.0
-         activity(l) = 0.0
-         surfdose(l) = 0.0
+         initialamt(l) = 0.0D0
+         activity(l) = 0.0D0
+         surfdose(l) = 0.0D0
          enddo
 
-         xremove = REMCON / 365. !from original comply
-         xtime = DEPTIM * 365.  !100 days is the dry dep time from original comply
+         xremove = REMCON / 365.D0 !from original comply
+         xtime = DEPTIM * 365.D0  !100 days is the dry dep time from original comply
 
       CALL skrable(activity,sourceterm,xtime,nchain,xremove,xhalflife,initialamt)
 
@@ -1592,13 +1621,13 @@ c multiplied by sector-dependent transfer factors to get pathway doses.
 c ============================================================================
 
          do l = 1, nchain !nchain !loop over radionuclide and progeny
-         sourceterm(l) = 0.0
-         initialamt(l) = 0.0
-         activity(l) = 0.0
+         sourceterm(l) = 0.0D0
+         initialamt(l) = 0.0D0
+         activity(l) = 0.0D0
          enddo
 
-         initialamt(1) = 1.0
-         xremove = 0.0
+         initialamt(1) = 1.0D0
+         xremove = 0.0D0
          xtime = transittime
 
 
@@ -1632,7 +1661,7 @@ c ============================================================================
          activity(l) = 0.0D0
          enddo
 
-         xremove = 0.693 / TWEATH
+         xremove = 0.693D0 / TWEATH
          xtime = TEVEG
 
       CALL skrable(activity,sourceterm,xtime,nchain,xremove,xhalflife,initialamt)
@@ -1667,11 +1696,11 @@ c ============================================================================
 
          do l = 1, nchain !loop over radionuclide and progeny
          sourceterm(l) = normsourceactivity(l)
-         initialamt(l) = 0.0
-         activity(l) = 0.0
+         initialamt(l) = 0.0D0
+         activity(l) = 0.0D0
          enddo
 
-         xremove = 0.693 / TWEATH
+         xremove = 0.693D0 / TWEATH
          xtime = TEMILK
 
       CALL skrable(activity,sourceterm,xtime,nchain,xremove,xhalflife,initialamt)
@@ -1682,12 +1711,12 @@ c ============================================================================
 
          do l = 1, nchain
          sourceterm(l) = normsourceactivity(l)
-         initialamt(l) = 0.0
-         activity(l) = 0.0
+         initialamt(l) = 0.0D0
+         activity(l) = 0.0D0
          enddo
 
-         xremove = REMCON / 365. ! REMCON variable
-         xtime = DEPTIM * 365. ! DEPTIM variable
+         xremove = REMCON / 365.D0 ! REMCON variable
+         xtime = DEPTIM * 365.D0 ! DEPTIM variable
 
       CALL skrable(activity,sourceterm,xtime,nchain,xremove,xhalflife,initialamt)
 
@@ -1707,11 +1736,11 @@ c ============================================================================
 
          do l = 1, nchain !loop over radionuclide and progeny
          sourceterm(l) = normsourceactivity(l)
-         initialamt(l) = 0.0
-         activity(l) = 0.0
+         initialamt(l) = 0.0D0
+         activity(l) = 0.0D0
          enddo
 
-         xremove = 0.693 / TWEATH
+         xremove = 0.693D0 / TWEATH
          xtime = TEMEAT
 
       CALL skrable(activity,sourceterm,xtime,nchain,xremove,xhalflife,initialamt)
@@ -1722,12 +1751,12 @@ c ============================================================================
 
          do l = 1, nchain
          sourceterm(l) = normsourceactivity(l)
-         initialamt(l) = 0.0
-         activity(l) = 0.0
+         initialamt(l) = 0.0D0
+         activity(l) = 0.0D0
          enddo
 
-         xremove = REMCON / 365.  ! REMCON variable
-         xtime = DEPTIM * 365. ! DEPTIM variable
+         xremove = REMCON / 365.D0  ! REMCON variable
+         xtime = DEPTIM * 365.D0 ! DEPTIM variable
 
       CALL skrable(activity,sourceterm,xtime,nchain,xremove,xhalflife,initialamt)
 
@@ -1748,9 +1777,9 @@ c ============================================================================
          do l = 1, nchain
 
           if(xdecaychainname(l)(1:2).eq.'H-') then !H-3 (tritium) -  D. A. Baker, et al, EPA 600/9-76-016, July 1976.
-          cfveg(l) = (xconc*9.0*FHVEG/CH2O)
-          cfmilk(l) = (xconc*9.0*FHFEED/CH2O)*QMILK*FHMILK/(FHFEED*QMILK + QWMILK/9.0)
-          cfmeat(l) = (xconc*9.0*FHFEED/CH2O)*QMEAT*FHMEAT/(FHFEED*QMEAT + QWMEAT/9.0)
+          cfveg(l) = (xconc*9.0D0*FHVEG/CH2O)
+          cfmilk(l) = (xconc*9.0D0*FHFEED/CH2O)*QMILK*FHMILK/(FHFEED*QMILK + QWMILK/9.0D0)
+          cfmeat(l) = (xconc*9.0D0*FHFEED/CH2O)*QMEAT*FHMEAT/(FHFEED*QMEAT + QWMEAT/9.0D0)
 
           elseif(xdecaychainname(l)(1:2).eq.'C-') then !C14 - D. A. Baker, et al, EPA 600/9-76-016, July 1976.
           cfveg(l) = xconc*(FCVEG/CCARB)
@@ -1776,12 +1805,12 @@ c   - Multiply by consumption rate (ingestion factor)
 c ============================================================================
 
            do l = 1, nchain !loop over radionuclide and progeny
-           sourceterm(l) = 0.0
+           sourceterm(l) = 0.0D0
            initialamt(l) = cfveg(l)
-           activity(l) = 0.0
+           activity(l) = 0.0D0
            enddo
 
-           xremove = 0.0
+           xremove = 0.0D0
            xtime = DELVEG
 
            CALL skrable(activity,sourceterm,xtime,nchain,xremove,xhalflife,initialamt)
@@ -1793,12 +1822,12 @@ c ============================================================================
 
 
            do l = 1, nchain !loop over radionuclide and progeny
-           sourceterm(l) = 0.0
+           sourceterm(l) = 0.0D0
            initialamt(l) = cfmilk(l)
-           activity(l) = 0.0
+           activity(l) = 0.0D0
            enddo
 
-           xremove = 0.0
+           xremove = 0.0D0
            xtime = DELMILK
 
            CALL skrable(activity,sourceterm,xtime,nchain,xremove,xhalflife,initialamt)
@@ -1809,12 +1838,12 @@ c ============================================================================
 
 
            do l = 1, nchain !loop over radionuclide and progeny
-           sourceterm(l) = 0.0
+           sourceterm(l) = 0.0D0
            initialamt(l) = cfmeat(l)
-           activity(l) = 0.0
+           activity(l) = 0.0D0
            enddo
 
-           xremove = 0.0
+           xremove = 0.0D0
            xtime = DELMEAT
 
            CALL skrable(activity,sourceterm,xtime,nchain,xremove,xhalflife,initialamt)

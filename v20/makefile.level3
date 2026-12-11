@@ -1,6 +1,6 @@
 FLGS = -ffixed-line-length-none 
 LIBS = 
-TARGT = level3-linux.exe
+TARGT = level3
 
 OBJCTS = \
 level3.o
