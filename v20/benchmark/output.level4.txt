@@ -1,0 +1,118 @@
+------------------------------------------------------------------------------
+------------------------------------------------------------------------------
+COMPLY version 2.0 level 4 Dose Summary Report
+------------------------------------------------------------------------------
+------------------------------------------------------------------------------
+ 
+          Project:Test Project
+          Company:Vandalay Industries
+         Facility:Reactor A
+          Address:100 Main Street
+ Point of Contact:Contact Person
+     Phone Number:919-000-0000
+ 
+------------------------------------------------------------------------------
+DOSE ESTIMATES
+ 
+Effective dose equivalent all stacks (mrem/year): 1.53E-01
+Effective dose equivalent all stacks from iodine (mrem/year): 6.00E-03
+ 
+ 
+ 
+Stack number                   :  1
+Maximum dose receptor was located at     240. m downwind in sector ENE
+ 
+          ..........................Dose reported in mrem/year..............................    (Ci/yr)   (pCi/m3)
+Nuclide , Total Dose, Inhalation,  Immersion,    Surface,       Meat,       Milk,  Vegetable, Emissions ,  Concen
+I-131   ,  6.000E-03,  8.175E-04,  5.933E-06,  1.283E-03,  1.060E-04,  1.108E-03,  2.679E-03,  1.011E-02,  3.106E-03
+SE-75   ,  3.445E-02,  1.052E-03,  3.075E-05,  2.686E-02,  2.609E-03,  5.701E-04,  3.332E-03,  5.056E-02,  1.553E-02
+SR-85   ,  1.130E-01,  3.663E-03,  2.331E-04,  1.054E-01,  2.911E-05,  6.844E-05,  3.687E-03,  2.963E-01,  9.104E-02
+ 
+------------------------------------------------------------------------------
+STACK INFORMATION
+ 
+Stack number                   :  1
+Stack latitude (degrees)       :  37.54070
+Stack longitude (degrees)      : -77.43600
+Release height (m)             :      25.0
+Stack diameter (m)             :       0.0
+Flow rate (m3/s)               :       0.3
+Stack temperature (F)          :      55.0
+Vertical momentum (YES/NO)     :NO
+Building height (m)            :      20.0
+Building width (m)             :      50.0
+Number of radionuclides        :    3
+Veg distance(m),downwind sector:     240.0 ENE
+Milk dist(m),downwind sector   :    2500.0 ENE
+Meat dist(m),downwind sector   :    2000.0 ENE
+ 
+ 
+------------------------------------------------------------------------------
+METEOROLOGY
+ 
+ 
+ 
+Stack number                   :  1
+Rainfall rate (m/yr)         :       1.0
+Air temperature (F)          :      55.0
+Calm winds (fraction)        :     0.120
+Sector winds from,frequency(fraction),speed(m/s)
+N                ,         0.053     ,     4.100
+NNE              ,         0.029     ,     3.900
+NE               ,         0.029     ,     3.800
+ENE              ,         0.033     ,     3.900
+E                ,         0.041     ,     3.900
+ESE              ,         0.039     ,     4.200
+SE               ,         0.041     ,     3.900
+SSE              ,         0.033     ,     3.900
+S                ,         0.051     ,     4.000
+SSW              ,         0.049     ,     4.500
+SW               ,         0.086     ,     4.900
+WSW              ,         0.118     ,     5.400
+W                ,         0.104     ,     5.400
+WNW              ,         0.073     ,     5.400
+NW               ,         0.059     ,     4.900
+NNW              ,         0.043     ,     4.500
+ 
+Sector winds to  ,downwind receptor(m),sector total dose(mrem/yr)
+S                ,        200.000     , 1.173E-01
+SSW              ,        225.000     , 6.556E-02
+SW               ,        230.000     , 6.549E-02
+WSW              ,        210.000     , 7.781E-02
+W                ,        220.000     , 8.885E-02
+WNW              ,        220.000     , 8.014E-02
+NW               ,        230.000     , 8.486E-02
+NNW              ,        250.000     , 6.542E-02
+N                ,        240.000     , 9.546E-02
+NNE              ,        270.000     , 7.396E-02
+NE               ,        230.000     , 1.322E-01
+ENE              ,        240.000     , 1.535E-01
+W                ,        280.000     , 1.151E-01
+ESE              ,        220.000     , 1.102E-01
+SE               ,        220.000     , 9.971E-02
+SSE              ,        210.000     , 8.604E-02
+------------------------------------------------------------------------------
+RADIONUCLIDE AND DECAY CHAIN DATA
+ 
+Halflife expressed in days and dry deposition in m/day
+Immersion dose coefficients expressed as mrem/year per Ci/m3
+Surface dose coefficients expressed as mrem/year per Ci/m2
+Inhalation and ingestion dose coefficients expressed as mrem/Ci
+ 
+ 
+Nuclide and chain length:  I-131     2.
+  Nuclide   Halflife  DryDepVel  Inhalat.  Immers.   Surface  Ingestion
+  I-131     8.03E+00  8.60E+02  3.29E+07  1.91E+09  4.04E+07  5.33E+07
+  XE-131M   1.18E+01  0.00E+00  0.00E+00  4.29E+07  1.83E+06  0.00E+00
+ 
+Nuclide and chain length:  SE-75     1.
+  Nuclide   Halflife  DryDepVel  Inhalat.  Immers.   Surface  Ingestion
+  SE-75     1.20E+02  2.10E+02  8.47E+06  1.98E+09  4.32E+07  9.62E+06
+ 
+Nuclide and chain length:  SR-85     1.
+  Nuclide   Halflife  DryDepVel  Inhalat.  Immers.   Surface  Ingestion
+  SR-85     6.50E+01  2.10E+02  5.03E+06  2.56E+09  5.31E+07  1.98E+06
+ 
+------------------------------------------------------------------------------
+ 
+Date/Time (LST) stamp of code execution (MM/DD/YYYY HH:MM) --> 12/11/2026 09:46
