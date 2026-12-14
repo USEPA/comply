@@ -4,6 +4,8 @@ COMPLY is a computerized screening tool for evaluating radiation exposure from a
 
 COMPLY calculates the effective dose equivalent (ede) from radionuclides released from stacks and vents. Atmospheric concentrations are estimated using a Gaussian plume model and equations that account for building wake effects.
 
+[Visit the COMPLY webpage for more information](https://www.epa.gov/radiation/comply "Go to COMPLY homepage")
+
 ## Background
 
 In 1985, the EPA asked the National Council on Radiation Protection and Measurements (NCRP) to develop simple screening methods for assessing compliance with the Clean Air Act by users of small quantities of radionuclides. NCRP published these procedures in 1986 and 1989 in Addendum to NCRP Commentary No. 3 on Determining Compliance with Environmental Standards (NCRP 89). EPA's COMPLY model was developed based on the procedures in Addendum to NCRP Commentary No. 3 on Determining Compliance with Environmental Standards.  
