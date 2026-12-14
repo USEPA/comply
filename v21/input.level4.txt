@@ -1,6 +1,6 @@
 Project name                         |Test Project
-Company name                         |Vandalay Industries
-Facility name                        |Reactor A
+Company name                         |Fake Company
+Facility name                        |Fake Source
 Facility address                     |100 Main Street
 Contact person                       |Contact Person
 Contact phone number                 |919-000-0000
@@ -52,11 +52,11 @@ Latitude (degrees)                   |37.5407
 Longitude (degrees)                  |-77.4360
 Stack height (m)                     |25.
 Building height (m)                  |20.
-Building width (m)                   |50.
+Building horizontal dimension (m)    |50.
 Stack flow rate (m3/s)               |0.
 Stack diameter (m)                   |0.
 Stack temperature (C)                |12.78
-Vertical momentum (YES or NO)        |NO
+Src/recep on same building(ONB or NO)|NO
 Distance to vegetebles source (m)    |240.
 Distance to milk source (m)          |2500.
 Distance to meat source (m)          |2000.

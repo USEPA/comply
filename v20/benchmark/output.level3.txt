@@ -56,4 +56,4 @@ Effective dose equivalent meat/milk (mrem/yr):  4.44E-03
 -------------------------------------------
 COMPLY version 2.0 level 3
 
-Execution date/time (MM/DD/YYYY HH:MM): 12/11/2026 09:46
+Execution date/time (MM/DD/YYYY HH:MM): 11/20/2026 11:56
