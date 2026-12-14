@@ -5,8 +5,8 @@ COMPLY version 2.1 level 4 Dose Summary Report
 ------------------------------------------------------------------------------
  
           Project:Test Project
-          Company:Vandalay Industries
-         Facility:Reactor A
+          Company:Fake Company
+         Facility:Fake Source
           Address:100 Main Street
  Point of Contact:Contact Person
      Phone Number:919-000-0000
@@ -114,4 +114,4 @@ Nuclide and chain length:  SR-85     1.
  
 ------------------------------------------------------------------------------
  
-Date/Time (LST) stamp of code execution (MM/DD/YYYY HH:MM) --> 12/14/2026 12:38
+Date/Time (LST) stamp of code execution (MM/DD/YYYY HH:MM) --> 12/14/2026 15:07
