@@ -5,8 +5,8 @@ COMPLY version 2.0 level 4 Dose Summary Report
 ------------------------------------------------------------------------------
  
           Project:Test Project
-          Company:Vandalay Industries
-         Facility:Reactor A
+          Company:Fake company
+         Facility:Fake source
           Address:100 Main Street
  Point of Contact:Contact Person
      Phone Number:919-000-0000
@@ -24,9 +24,9 @@ Maximum dose receptor was located at     240. m downwind in sector ENE
  
           ..........................Dose reported in mrem/year..............................    (Ci/yr)   (pCi/m3)
 Nuclide , Total Dose, Inhalation,  Immersion,    Surface,       Meat,       Milk,  Vegetable, Emissions ,  Concen
-I-131   ,  6.000E-03,  8.175E-04,  5.933E-06,  1.283E-03,  1.060E-04,  1.108E-03,  2.679E-03,  1.011E-02,  3.106E-03
-SE-75   ,  3.445E-02,  1.052E-03,  3.075E-05,  2.686E-02,  2.609E-03,  5.701E-04,  3.332E-03,  5.056E-02,  1.553E-02
-SR-85   ,  1.130E-01,  3.663E-03,  2.331E-04,  1.054E-01,  2.911E-05,  6.844E-05,  3.687E-03,  2.963E-01,  9.104E-02
+I-131   ,  6.000E-03,  8.175E-04,  5.933E-06,  1.283E-03,  1.060E-04,  1.108E-03,  2.679E-03,  1.010E-02,  3.106E-03
+SE-75   ,  3.445E-02,  1.052E-03,  3.075E-05,  2.686E-02,  2.609E-03,  5.701E-04,  3.332E-03,  5.050E-02,  1.553E-02
+SR-85   ,  1.130E-01,  3.663E-03,  2.331E-04,  1.054E-01,  2.911E-05,  6.844E-05,  3.687E-03,  2.960E-01,  9.104E-02
  
 ------------------------------------------------------------------------------
 STACK INFORMATION
@@ -34,11 +34,10 @@ STACK INFORMATION
 Stack number                   :  1
 Stack latitude (degrees)       :  37.54070
 Stack longitude (degrees)      : -77.43600
-Release height (m)             :      25.0
-Stack diameter (m)             :       0.0
-Flow rate (m3/s)               :       0.3
-Stack temperature (F)          :      55.0
-Vertical momentum (YES/NO)     :NO
+Release height (m)             :     25.00
+Stack diameter (m)             :      0.00
+Flow rate (m3/s)               :      0.30
+Stack temperature (F)          :     55.00
 Building height (m)            :      20.0
 Building width (m)             :      50.0
 Number of radionuclides        :    3
@@ -115,4 +114,4 @@ Nuclide and chain length:  SR-85     1.
  
 ------------------------------------------------------------------------------
  
-Date/Time (LST) stamp of code execution (MM/DD/YYYY HH:MM) --> 12/11/2026 09:46
+Date/Time (LST) stamp of code execution (MM/DD/YYYY HH:MM) --> 12/14/2026 15:09
