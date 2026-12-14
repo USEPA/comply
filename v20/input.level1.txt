@@ -1,5 +1,5 @@
 Project name                                    |Test Project
-Company name                                    |Vandalay Industries
+Company name                                    |Fake Company
 Facility name                                   |Fake Source
 Facility address                                |100 Main Street
 Contact person                                  |Contact Person
